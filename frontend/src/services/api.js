@@ -48,6 +48,7 @@ export const laptopAPI = {
   getAll: (params) => api.get('/laptops', { params }),
   getById: (id) => api.get(`/laptops/${id}`),
   create: (data) => api.post('/laptops', data),
+  bulkCreate: (data) => api.post('/laptops/bulk', data),
   update: (id, data) => api.put(`/laptops/${id}`, data),
   delete: (id) => api.delete(`/laptops/${id}`),
   getStats: () => api.get('/laptops/stats'),

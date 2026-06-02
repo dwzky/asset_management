@@ -9,6 +9,8 @@ import Pagination from "../../components/ui/Pagination";
 import LoadingSpinner from "../../components/ui/LoadingSpinner";
 import EmptyState from "../../components/ui/EmptyState";
 import toast from "react-hot-toast";
+import ExcelUploadModal from "../../components/ui/ExcelUploadModal";
+
 
 const MERKS = ["Lenovo", "Dell", "Apple", "HP", "Asus", "Microsoft", "Acer", "Samsung"];
 const STATUS_OPTIONS = [{ value: "IN_USE", label: "Digunakan" }, { value: "AVAILABLE", label: "Tersedia" }, { value: "MAINTENANCE", label: "Maintenance" }];
@@ -98,6 +100,7 @@ export default function LaptopsPage() {
   const [deleteItem, setDeleteItem] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
 
   const fetchLaptops = useCallback(async () => {
     setLoading(true);
@@ -145,7 +148,14 @@ export default function LaptopsPage() {
           <h1 className="text-2xl font-bold text-slate-800 dark:text-white">Asset Laptop</h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">{pagination.total} unit terdaftar</p>
         </div>
-        <button onClick={handleOpenAdd} className="btn-primary flex-shrink-0">+ Tambah Laptop</button>
+        <div className="flex items-center gap-3 flex-shrink-0">
+          <button onClick={() => setUploadModalOpen(true)} className="btn-secondary">
+            📊 Import Excel
+          </button>
+          <button onClick={handleOpenAdd} className="btn-primary">
+            + Tambah Laptop
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -241,6 +251,9 @@ export default function LaptopsPage() {
       {/* Delete Confirm */}
       <ConfirmDialog isOpen={!!deleteItem} onClose={() => setDeleteItem(null)} onConfirm={handleDelete}
         title="Hapus Laptop" message={`Yakin ingin menghapus laptop "${deleteItem?.merk} ${deleteItem?.model}"? Semua history pemakaian akan ikut terhapus.`} />
+
+      {/* Excel Upload Modal */}
+      <ExcelUploadModal isOpen={uploadModalOpen} onClose={() => setUploadModalOpen(false)} onRefresh={fetchLaptops} />
     </div>
   );
 }

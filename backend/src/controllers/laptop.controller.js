@@ -117,4 +117,77 @@ const getStats = async (req, res) => {
   }
 };
 
-module.exports = { getAll, getById, create, update, remove, getStats };
+const bulkCreate = async (req, res) => {
+  try {
+    const laptopsData = req.body;
+    if (!Array.isArray(laptopsData) || laptopsData.length === 0) {
+      return res.status(400).json({ message: 'Data tidak valid atau kosong.' });
+    }
+
+    const results = await prisma.$transaction(async (tx) => {
+      const createdLaptops = [];
+      for (const item of laptopsData) {
+        const {
+          tahunPembelian,
+          bulanPembelian,
+          merk,
+          model,
+          prosesor,
+          ram,
+          ssd,
+          sistemOperasi,
+          deviceName,
+          antivirus,
+          userSaatIni,
+          status,
+          notes
+        } = item;
+
+        const laptop = await tx.laptop.create({
+          data: {
+            tahunPembelian: parseInt(tahunPembelian) || new Date().getFullYear(),
+            bulanPembelian: parseInt(bulanPembelian) || 1,
+            merk: merk || '',
+            model: model || '',
+            prosesor: prosesor || '',
+            ram: ram || '',
+            ssd: ssd || '',
+            sistemOperasi: sistemOperasi || '',
+            deviceName: deviceName || '',
+            antivirus: antivirus || '',
+            userSaatIni: userSaatIni || null,
+            status: status || 'AVAILABLE',
+            notes: notes || ''
+          }
+        });
+
+        // If userSaatIni is provided, automatically create active history entry
+        if (userSaatIni && userSaatIni.trim() !== '') {
+          await tx.laptopHistory.create({
+            data: {
+              laptopId: laptop.id,
+              namaUser: userSaatIni.trim(),
+              tanggalPemakaian: new Date(),
+              status: 'ACTIVE',
+              keterangan: 'Diimpor via Excel'
+            }
+          });
+        }
+        createdLaptops.push(laptop);
+      }
+      return createdLaptops;
+    });
+
+    res.status(201).json({
+      message: `${results.length} laptop berhasil diimpor`,
+      data: results
+    });
+  } catch (error) {
+    console.error('Bulk create error:', error);
+    res.status(500).json({ message: 'Gagal mengimpor data laptop. Periksa kembali struktur data Anda.' });
+  }
+};
+
+module.exports = { getAll, getById, create, update, remove, getStats, bulkCreate };
+
+
